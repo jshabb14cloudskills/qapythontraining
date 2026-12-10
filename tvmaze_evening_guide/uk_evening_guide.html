@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>UK Evening TV Guide - Thursday, 10 December 2026</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f2f5ff;
+      --muted: #9da9c5;
+      --panel: #121b31;
+      --panel-soft: #17233c;
+      --line: rgba(183, 199, 236, .12);
+      --violet: #9b8cff;
+      --mint: #65e5c4;
+      --gold: #ffd477;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(116, 87, 255, .2), transparent 34rem),
+        radial-gradient(ellipse at 95% 16%, rgba(47, 212, 177, .12), transparent 28rem),
+        #090e1b;
+      font: 15px/1.5 "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+    }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 36px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(26px, 5vw, 52px);
+      border: 1px solid rgba(206, 214, 255, .15);
+      border-radius: 28px;
+      background: linear-gradient(125deg, rgba(35, 44, 78, .96), rgba(20, 32, 54, .92) 58%, rgba(20, 57, 57, .86));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .28);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      right: -88px;
+      top: -150px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 50%;
+      box-shadow: 0 0 0 28px rgba(255, 255, 255, .025), 0 0 0 58px rgba(255, 255, 255, .02);
+      pointer-events: none;
+    }
+    .eyebrow, .section-kicker { color: var(--mint); font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .hero-main { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; position: relative; z-index: 1; }
+    h1 { max-width: 700px; margin: 14px 0 8px; font-size: clamp(2.4rem, 6vw, 4.65rem); line-height: .98; letter-spacing: -.055em; }
+    .hero-copy { color: #c1cbe1; font-size: 1.06rem; margin: 14px 0 0; }
+    .date-card { min-width: 190px; padding: 17px 20px; border: 1px solid rgba(255,255,255,.15); border-radius: 18px; background: rgba(7, 13, 27, .32); }
+    .date-card strong { display: block; font-size: 1.12rem; }
+    .date-card span { color: var(--muted); font-size: .83rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 34px; position: relative; z-index: 1; }
+    .stat { padding: 16px 18px; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; background: rgba(8, 15, 31, .3); }
+    .stat-label { display: block; color: var(--muted); font-size: .77rem; letter-spacing: .04em; }
+    .stat-value { display: block; margin-top: 4px; font-size: 1.2rem; font-weight: 750; }
+    .toolbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin: 42px 2px 18px; }
+    .toolbar h2 { margin: 5px 0 3px; font-size: 1.65rem; letter-spacing: -.035em; }
+    .toolbar p { margin: 0; color: var(--muted); }
+    .search-wrap { width: min(330px, 100%); }
+    .search-wrap label { display: block; margin-bottom: 6px; color: var(--muted); font-size: .8rem; }
+    .search-wrap input { width: 100%; padding: 12px 15px; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; outline: none; background: #111a2d; }
+    .search-wrap input:focus { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(155, 140, 255, .16); }
+    .channel-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 26px; }
+    .channel-tag, .channel-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border: 1px solid rgba(101,229,196,.22); border-radius: 999px; color: #a7f0dd; background: rgba(101,229,196,.07); font-size: .76rem; font-weight: 700; }
+    .channel-tag.muted, .genre-tag.muted { border-color: var(--line); color: var(--muted); background: transparent; }
+    .timeline { display: grid; gap: 13px; }
+    .airing-card { display: grid; grid-template-columns: 118px 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(110deg, rgba(18,27,49,.97), rgba(17,26,45,.84)); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .airing-card:hover { transform: translateY(-2px); border-color: rgba(155,140,255,.48); box-shadow: 0 14px 34px rgba(0,0,0,.2); }
+    .airing-card[hidden] { display: none; }
+    .time-rail { display: flex; flex-direction: column; justify-content: center; padding: 20px; border-right: 1px solid var(--line); background: rgba(155,140,255,.055); }
+    .time-rail time { color: var(--mint); font-size: 1.45rem; font-weight: 800; letter-spacing: -.04em; }
+    .time-end { margin-top: 3px; color: var(--muted); font-size: .75rem; }
+    .card-content { min-width: 0; padding: 18px 22px 17px; }
+    .card-topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .channel-pill { padding: 5px 10px; font-size: .72rem; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+    .runtime { color: var(--muted); font-size: .77rem; }
+    .card-content h2 { overflow-wrap: anywhere; margin: 12px 0 2px; font-size: 1.22rem; letter-spacing: -.025em; }
+    .episode-title { margin: 0; color: #b6c1d9; font-size: .92rem; }
+    .rating-row, .genre-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 13px; }
+    .rating-badge { padding: 5px 9px; border-radius: 8px; color: #ffe4a0; background: rgba(255,212,119,.1); font-size: .76rem; font-weight: 750; }
+    .rating-badge span { color: var(--gold); }
+    .rating-badge.secondary { color: #c8c0ff; background: rgba(155,140,255,.12); }
+    .rating-badge.unrated { color: var(--muted); background: rgba(157,169,197,.1); }
+    .status { margin-left: auto; color: var(--muted); font-size: .75rem; }
+    .genre-tag { padding: 4px 8px; border: 1px solid rgba(155,140,255,.18); border-radius: 999px; color: #c9c1ff; background: rgba(155,140,255,.07); font-size: .7rem; }
+    .details-link { display: inline-block; margin-top: 14px; color: var(--mint); font-size: .8rem; font-weight: 700; text-decoration: none; }
+    .details-link:hover { text-decoration: underline; }
+    .empty-state { padding: 54px 24px; text-align: center; border: 1px dashed var(--line); border-radius: 18px; background: rgba(18,27,49,.58); }
+    .empty-state h2 { margin: 10px 0 4px; }
+    .empty-state p { margin: 0; color: var(--muted); }
+    .empty-icon { color: var(--violet); font-size: 2rem; }
+    .footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; padding-top: 17px; border-top: 1px solid var(--line); color: var(--muted); font-size: .76rem; }
+    .footer a { color: #bfb6ff; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    @media (max-width: 680px) {
+      .page { width: min(100% - 24px, 560px); padding-top: 18px; }
+      .hero { border-radius: 21px; }
+      .hero-main, .toolbar { align-items: stretch; flex-direction: column; }
+      .date-card { min-width: 0; }
+      .stats { grid-template-columns: 1fr; gap: 8px; margin-top: 22px; }
+      .stat { display: flex; justify-content: space-between; align-items: center; }
+      .stat-value { margin-top: 0; text-align: right; }
+      .toolbar { margin-top: 30px; }
+      .search-wrap { width: 100%; }
+      .airing-card { grid-template-columns: 82px 1fr; }
+      .time-rail { padding: 14px 10px; }
+      .time-rail time { font-size: 1.16rem; }
+      .card-content { padding: 15px 13px; }
+      .status { margin-left: 0; }
+      .footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <span class="eyebrow">TVMAZE &nbsp;/&nbsp; UNITED KINGDOM</span>
+      <div class="hero-main">
+        <div>
+          <h1>Your evening,<br>sorted.</h1>
+          <p class="hero-copy">The best of tonight's TV, all in one place.</p>
+        </div>
+        <div class="date-card">
+          <strong>Thursday, 10 December 2026</strong>
+          <span>18:00 - 22:00 &middot; UK local airtimes</span>
+        </div>
+      </div>
+      <section class="stats" aria-label="Schedule summary">
+        <div class="stat"><span class="stat-label">ON THE LINEUP</span><strong class="stat-value">14</strong></div>
+        <div class="stat"><span class="stat-label">CHANNELS</span><strong class="stat-value">9</strong></div>
+        <div class="stat"><span class="stat-label">HIGHEST-RATED SHOW</span><strong class="stat-value">Shetland (7.9/10)</strong></div>
+      </section>
+    </header>
+
+    <section class="toolbar" aria-labelledby="lineup-title">
+      <div>
+        <span class="section-kicker">TONIGHT'S LINEUP</span>
+        <h2 id="lineup-title">Find your next favourite</h2>
+        <p><span id="visible-count">14 listings</span> &middot; Report generated at 15:02</p>
+      </div>
+      <div class="search-wrap">
+        <label for="search">Search shows, channels or genres</label>
+        <input id="search" type="search" placeholder="Try comedy, BBC, drama..." autocomplete="off">
+      </div>
+    </section>
+
+    <section class="channel-list" aria-label="Channels represented"><span class="channel-tag">5</span><span class="channel-tag">BBC iPlayer</span><span class="channel-tag">BBC One</span><span class="channel-tag">BBC Two</span><span class="channel-tag">Channel 4</span><span class="channel-tag">ITV1</span><span class="channel-tag">More4</span><span class="channel-tag">Sky Arts</span><span class="channel-tag">Sky Crime</span></section>
+    <section class="timeline" id="timeline" aria-label="Evening schedule"><article class="airing-card" data-search="strictly come dancing - it takes two s24e54 - episode 54 bbc two ">
+  <div class="time-rail">
+    <time datetime="18:30">18:30</time>
+    <span class="time-end">until 19:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>BBC Two</span>
+      <span class="runtime">30 min</span>
+    </div>
+    <h2>Strictly Come Dancing - It Takes Two</h2>
+    <p class="episode-title">S24E54 - Episode 54</p>
+    <div class="rating-row">
+      <span class="rating-badge unrated"><span aria-hidden="true">&#9733;</span> Show Not rated</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag muted">Genres not listed</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/4394/strictly-come-dancing-it-takes-two" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="5 news at 18.55 s2026e244 - episode 244 5 ">
+  <div class="time-rail">
+    <time datetime="18:55">18:55</time>
+    <span class="time-end">until 19:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>5</span>
+      <span class="runtime">5 min</span>
+    </div>
+    <h2>5 News at 18.55</h2>
+    <p class="episode-title">S2026E244 - Episode 244</p>
+    <div class="rating-row">
+      <span class="rating-badge unrated"><span aria-hidden="true">&#9733;</span> Show Not rated</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag muted">Genres not listed</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/79168/5-news-at-1855" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="tonight s2026e30 - counterfeit christmas: buyer beware itv1 ">
+  <div class="time-rail">
+    <time datetime="19:30">19:30</time>
+    <span class="time-end">until 20:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>ITV1</span>
+      <span class="runtime">30 min</span>
+    </div>
+    <h2>Tonight</h2>
+    <p class="episode-title">S2026E30 - Counterfeit Christmas: Buyer Beware</p>
+    <div class="rating-row">
+      <span class="rating-badge unrated"><span aria-hidden="true">&#9733;</span> Show Not rated</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag muted">Genres not listed</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/10148/tonight" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="5 news at 19:55 s2026e244 - episode 244 5 ">
+  <div class="time-rail">
+    <time datetime="19:55">19:55</time>
+    <span class="time-end">until 20:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>5</span>
+      <span class="runtime">5 min</span>
+    </div>
+    <h2>5 News at 19:55</h2>
+    <p class="episode-title">S2026E244 - Episode 244</p>
+    <div class="rating-row">
+      <span class="rating-badge unrated"><span aria-hidden="true">&#9733;</span> Show Not rated</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag muted">Genres not listed</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/79169/5-news-at-1955" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="aldi&#x27;s next big thing s03e06 - episode 6 channel 4 food">
+  <div class="time-rail">
+    <time datetime="20:00">20:00</time>
+    <span class="time-end">until 21:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>Channel 4</span>
+      <span class="runtime">60 min</span>
+    </div>
+    <h2>Aldi&#x27;s Next Big Thing</h2>
+    <p class="episode-title">S03E06 - Episode 6</p>
+    <div class="rating-row">
+      <span class="rating-badge unrated"><span aria-hidden="true">&#9733;</span> Show Not rated</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag">Food</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/61522/aldis-next-big-thing" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="classic movies: iconic scenes s01e04 - black narcissus sky arts ">
+  <div class="time-rail">
+    <time datetime="20:00">20:00</time>
+    <span class="time-end">until 21:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>Sky Arts</span>
+      <span class="runtime">60 min</span>
+    </div>
+    <h2>Classic Movies: Iconic Scenes</h2>
+    <p class="episode-title">S01E04 - Black Narcissus</p>
+    <div class="rating-row">
+      <span class="rating-badge unrated"><span aria-hidden="true">&#9733;</span> Show Not rated</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag muted">Genres not listed</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/95665/classic-movies-iconic-scenes" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="the yorkshire vet: at home with the greens s03e04 - episode 4 5 ">
+  <div class="time-rail">
+    <time datetime="20:00">20:00</time>
+    <span class="time-end">until 21:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>5</span>
+      <span class="runtime">60 min</span>
+    </div>
+    <h2>The Yorkshire Vet: At Home with the Greens</h2>
+    <p class="episode-title">S03E04 - Episode 4</p>
+    <div class="rating-row">
+      <span class="rating-badge unrated"><span aria-hidden="true">&#9733;</span> Show Not rated</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag muted">Genres not listed</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/78398/the-yorkshire-vet-at-home-with-the-greens" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="forensics: catching the killer s06e07 - a grave with two bodies sky crime crime">
+  <div class="time-rail">
+    <time datetime="21:00">21:00</time>
+    <span class="time-end">until 22:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>Sky Crime</span>
+      <span class="runtime">60 min</span>
+    </div>
+    <h2>Forensics: Catching the Killer</h2>
+    <p class="episode-title">S06E07 - A Grave With Two Bodies</p>
+    <div class="rating-row">
+      <span class="rating-badge unrated"><span aria-hidden="true">&#9733;</span> Show Not rated</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag">Crime</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/59349/forensics-catching-the-killer" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="question time s2026e32 - 10/12/2026 bbc iplayer ">
+  <div class="time-rail">
+    <time datetime="21:00">21:00</time>
+    <span class="time-end">until 21:59</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>BBC iPlayer</span>
+      <span class="runtime">59 min</span>
+    </div>
+    <h2>Question Time</h2>
+    <p class="episode-title">S2026E32 - 10/12/2026</p>
+    <div class="rating-row">
+      <span class="rating-badge rated"><span aria-hidden="true">&#9733;</span> Show 5/10</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag muted">Genres not listed</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/875/question-time" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="shetland s11e05 - episode 5 bbc one drama crime mystery">
+  <div class="time-rail">
+    <time datetime="21:00">21:00</time>
+    <span class="time-end">until 22:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>BBC One</span>
+      <span class="runtime">60 min</span>
+    </div>
+    <h2>Shetland</h2>
+    <p class="episode-title">S11E05 - Episode 5</p>
+    <div class="rating-row">
+      <span class="rating-badge rated"><span aria-hidden="true">&#9733;</span> Show 7.9/10</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag">Drama</span><span class="genre-tag">Crime</span><span class="genre-tag">Mystery</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/1852/shetland" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="steam train diaries s02e05 - episode 5 more4 ">
+  <div class="time-rail">
+    <time datetime="21:00">21:00</time>
+    <span class="time-end">until 22:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>More4</span>
+      <span class="runtime">60 min</span>
+    </div>
+    <h2>Steam Train Diaries</h2>
+    <p class="episode-title">S02E05 - Episode 5</p>
+    <div class="rating-row">
+      <span class="rating-badge unrated"><span aria-hidden="true">&#9733;</span> Show Not rated</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag muted">Genres not listed</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/88005/steam-train-diaries" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="the madame blanc mysteries s05e07 - till death us do part 5 drama crime thriller">
+  <div class="time-rail">
+    <time datetime="21:00">21:00</time>
+    <span class="time-end">until 22:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>5</span>
+      <span class="runtime">60 min</span>
+    </div>
+    <h2>The Madame Blanc Mysteries</h2>
+    <p class="episode-title">S05E07 - Till Death Us Do Part</p>
+    <div class="rating-row">
+      <span class="rating-badge rated"><span aria-hidden="true">&#9733;</span> Show 6.9/10</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag">Drama</span><span class="genre-tag">Crime</span><span class="genre-tag">Thriller</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/53053/the-madame-blanc-mysteries" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="dispatches s2026e11 - homeless britain: burnham&#x27;s christmas promise channel 4 ">
+  <div class="time-rail">
+    <time datetime="22:00">22:00</time>
+    <span class="time-end">until 23:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>Channel 4</span>
+      <span class="runtime">60 min</span>
+    </div>
+    <h2>Dispatches</h2>
+    <p class="episode-title">S2026E11 - Homeless Britain: Burnham&#x27;s Christmas Promise</p>
+    <div class="rating-row">
+      <span class="rating-badge rated"><span aria-hidden="true">&#9733;</span> Show 5.8/10</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag muted">Genres not listed</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/8541/dispatches" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article>
+<article class="airing-card" data-search="forensics: catching the killer s06e08 - a killer caught on camera sky crime crime">
+  <div class="time-rail">
+    <time datetime="22:00">22:00</time>
+    <span class="time-end">until 23:00</span>
+  </div>
+  <div class="card-content">
+    <div class="card-topline">
+      <span class="channel-pill"><span class="live-dot"></span>Sky Crime</span>
+      <span class="runtime">60 min</span>
+    </div>
+    <h2>Forensics: Catching the Killer</h2>
+    <p class="episode-title">S06E08 - A Killer Caught On Camera</p>
+    <div class="rating-row">
+      <span class="rating-badge unrated"><span aria-hidden="true">&#9733;</span> Show Not rated</span>
+      <span class="rating-badge secondary">Episode Not rated</span>
+      <span class="status">Running</span>
+    </div>
+    <div class="genre-row"><span class="genre-tag">Crime</span></div>
+    <a class="details-link" href="https://www.tvmaze.com/shows/59349/forensics-catching-the-killer" target="_blank" rel="noopener noreferrer">TVMaze details <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</article></section>
+
+    <p id="no-results" class="empty-state" hidden>No listings match that search. Try another show, channel or genre.</p>
+
+    <footer class="footer">
+      <span>Listings and ratings supplied by TVMaze. Schedules may change.</span>
+      <span>Built for a better night in &middot; <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVMaze</a></span>
+    </footer>
+  </main>
+  <script>
+    const searchBox = document.getElementById("search");
+    const cards = Array.from(document.querySelectorAll(".airing-card"));
+    const visibleCount = document.getElementById("visible-count");
+    const noResults = document.getElementById("no-results");
+    searchBox.addEventListener("input", () => {
+      const query = searchBox.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const matches = card.dataset.search.includes(query);
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      });
+      visibleCount.textContent = `${visible} ${visible === 1 ? "listing" : "listings"}`;
+      noResults.hidden = visible !== 0 || cards.length === 0;
+    });
+  </script>
+</body>
+</html>
