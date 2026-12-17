@@ -1,0 +1,5 @@
+{
+  "events": "scot.1",
+  "team_filter": "Eng",
+  "output_file": "hockey_report.txt"
+}
